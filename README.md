@@ -1,5 +1,7 @@
 # ElectroLab Submission (Moodle Assignment Submission Plugin)
 
+**Website:** [ElectroLab on CodeLab Edu](https://codelabedu.com/electronics-simulator-moodle) · [playground](https://codelabedu.com/play-electrolab) · [free question packs](https://codelabedu.com/packs)
+
 **ElectroLab** (`assignsubmission_electrolab`) lets students draw, wire and simulate electrical circuits directly inside a Moodle **Assignment**, and lets teachers run and inspect submitted circuits in the Moodle Grader interface.
 
 ## Requirements
