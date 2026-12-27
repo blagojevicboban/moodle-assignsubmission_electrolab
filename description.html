@@ -6,20 +6,31 @@
     <a href="https://moodle.org" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/Moodle-4.5%20to%205.3-orange.svg" alt="Moodle 4.5 to 5.3"></a>
     <a href="https://github.com/blagojevicboban/moodle-assignsubmission_electrolab" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg" alt="License GPL v3"></a>
   </div>
+  <p><strong>Live demo:</strong> <a href="https://demo.codelabedu.com/course/view.php?name=ELECTROLAB-DEMO" target="_blank" rel="noreferrer noopener">ElectroLab English demo</a> | <a href="https://demo.codelabedu.com/course/view.php?name=ELECTROLAB-DEMO-SR" target="_blank" rel="noreferrer noopener">ElectroLab Serbian demo</a></p>
 
   <hr>
-  <p><strong>What's New in v0.1.0</strong></p>
+  <p><strong>What's New in v0.2.0</strong></p>
   <ul>
-    <li><strong>First release:</strong> ElectroLab as an assignment submission type, with the viewer for the teacher in the grader, backup and restore, and the Privacy API.</li>
+    <li><strong>Larger circuit limit and clear validation:</strong> Raised the submission size limit from 64 KB to 256 KB and added a localized error message if a submission exceeds the limit instead of silently saving an empty submission.</li>
+    <li><strong>PHPUnit test suite:</strong> Added automated PHPUnit tests covering saving, size validation, copying, deletion and the Privacy API.</li>
   </ul>
 
   <hr>
   <p><strong>Core features</strong></p>
   <ul>
-    <li><strong>Circuit editor:</strong> resistors, capacitors, sources, switches and instruments on a canvas, with a live simulation.</li>
-    <li><strong>Analysis tools:</strong> an optional analyser shows voltage, current and power; example circuits can be offered to students.</li>
+    <li><strong>Circuit editor:</strong> resistors, capacitors, sources, switches, semiconductors, op-amps and instruments on a canvas, with live DC, transient and AC simulation.</li>
+    <li><strong>Analysis tools:</strong> an optional analyser shows voltage, current, power, oscilloscope waveforms and Bode/phasor plots; example circuits can be offered to students.</li>
     <li><strong>For the teacher:</strong> each circuit opens in the grader and can be simulated again, next to the rubric and the feedback.</li>
     <li><strong>Standard Moodle behaviour:</strong> drafts and new attempts, copy of a submission, marking workflow, backup and restore, the privacy export and deletion work as in any assignment.</li>
+  </ul>
+
+  <hr>
+  <p><strong>The ElectroLab plugins</strong></p>
+  <ul>
+    <li><strong>filter_electrolab (required):</strong> renders embedded circuits and provides the circuit engine, symbols, oscilloscope and AC/fault panels.</li>
+    <li><strong>ElectroLab for TinyMCE (tiny_electrolab):</strong> TinyMCE editor button to build, configure and insert ElectroLab circuits into any Moodle page.</li>
+    <li><strong>qtype_electrolab:</strong> auto-graded question type with a full PHP mirror of the simulator on the server.</li>
+    <li><strong>assignsubmission_electrolab (this plugin):</strong> assignment submission plugin where students submit circuits and teachers simulate and inspect them in the grader.</li>
   </ul>
 
   <hr>
@@ -42,4 +53,7 @@
     Source and issues: <a href="https://github.com/blagojevicboban/moodle-assignsubmission_electrolab" target="_blank" rel="noreferrer noopener">github.com/blagojevicboban/moodle-assignsubmission_electrolab</a><br>
     Licensed under the GNU GPL v3 or later.</p>
   <p><strong>Learn more:</strong> <a href="https://codelabedu.com/electronics-simulator-moodle" target="_blank" rel="noreferrer noopener">ElectroLab for Moodle</a>, <a href="https://codelabedu.com/play-electrolab" target="_blank" rel="noreferrer noopener">ElectroLab playground, no account needed</a>, <a href="https://codelabedu.com/packs" target="_blank" rel="noreferrer noopener">free question packs</a>.</p>
+  <p><strong>Video</strong></p>
+  <p><a href="https://youtu.be/za2Fa-0hI-U" target="_blank" rel="noreferrer noopener"><img src="https://i.ytimg.com/vi/za2Fa-0hI-U/hqdefault.jpg" alt="ElectroLab for Moodle: Analog Electronics and Circuit Simulator with Oscilloscope" width="480" height="360"></a></p>
+  <p><a href="https://youtu.be/za2Fa-0hI-U" target="_blank" rel="noreferrer noopener">ElectroLab for Moodle: Analog Electronics and Circuit Simulator with Oscilloscope</a></p>
 </div>

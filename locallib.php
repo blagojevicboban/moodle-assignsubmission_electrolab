@@ -34,8 +34,8 @@ class assign_submission_electrolab extends assign_submission_plugin {
     /** @var string Name of the form field holding the serialized submission payload. */
     const FIELD = 'assignsubmission_electrolab_data';
 
-    /** @var int Maximum serialized submission size in bytes. */
-    const MAX_BYTES = 65536;
+    /** @var int Maximum serialized submission size in bytes (256 KB). */
+    const MAX_BYTES = 262144;
 
     /**
      * Get the name of the submission plugin.
@@ -80,6 +80,72 @@ class assign_submission_electrolab extends assign_submission_plugin {
     }
 
     /**
+     * Grouped starter circuit presets using filter_electrolab localized titles.
+     *
+     * @return array<string, array<string, string>>
+     */
+    public static function preset_options(): array {
+        $groups = [
+            'group_dc' => [
+                'ohms_law', 'voltage_divider', 'parallel_kcl', 'led_switch', 'pot_divider', 'loaded_divider',
+                'wheatstone', 'superposition', 'current_divider', 'staircase_switch', 'fuse_protection',
+                'lamp_power', 'max_power', 'thevenin', 'generator_modes', 'generator_internal_r',
+                'generators_series_parallel', 'resistor_temperature', 'kirchhoff_two_loops', 'potentials',
+                'star_delta_transform', 'analog_loading',
+            ],
+            'group_fault' => [
+                'fault_series_open', 'fault_series_short', 'fault_divider_drift', 'fault_bjt_base_open',
+                'bjt_test', 'bjt_test_fault_open', 'bjt_test_fault_short',
+            ],
+            'group_char' => [
+                'char_diode', 'char_zener', 'char_bjt_input', 'char_bjt_output', 'char_mosfet',
+                'char_jfet_output', 'char_jfet_transfer', 'char_ce_transfer', 'opamp_transfer',
+            ],
+            'group_semi' => [
+                'diode_forward', 'zener_regulator', 'regulator_dropout', 'zener_vs_ic_regulator', 'npn_switch',
+                'bjt_fixed_bias', 'bjt_divider_bias', 'jfet_self_bias', 'scr_latch', 'scr_two_transistor',
+                'scr_halfwave', 'diac_relaxation', 'triac_dimmer', 'led_colors', 'ldr_night_light',
+                'photodiode_modes', 'optocoupler_switch', 'emitter_follower', 'current_mirror', 'mosfet_switch',
+                'cmos_inverter', 'cmos_inverter_transfer', 'cmos_nand', 'cmos_nor', 'logic_levels',
+            ],
+            'group_tran' => [
+                'cap_series', 'cap_parallel', 'cap_mixed', 'freq_counter', 'rc_charge', 'rc_discharge',
+                'rl_rise', 'rlc_ringing', 'rc_lowpass', 'half_wave_rectifier', 'bridge_rectifier',
+                'power_supply_full', 'flyback_diode', 'transistor_relay',
+            ],
+            'group_ac' => [
+                'lcr_mixed', 'ac_rc_lowpass', 'ac_cr_highpass', 'ac_series_resonance', 'ac_bandpass',
+                'ac_parallel_resonance', 'ac_wien_bridge', 'ac_coil_pf', 'ac_pf_correction', 'ac_transformer',
+                'autotransformer_ratio', 'inductor_geometry', 'ac_phase_difference', 'ac_parallel_rlc_ammeters',
+                'ac_power_factor_measure', 'coupled_resonant',
+            ],
+            'group_amp' => [
+                'opamp_inverting', 'opamp_noninverting', 'opamp_follower', 'opamp_summing', 'opamp_difference',
+                'opamp_comparator', 'opamp_schmitt', 'opamp_integrator', 'opamp_differentiator',
+                'opamp_active_lowpass', 'ce_amplifier', 'hybrid_pi_ce', 'amp_rin_rout', 'cs_amplifier',
+                'h_bridge', 'square_inverter', 'darlington', 'two_stage_ce', 'negative_feedback',
+                'class_b_pushpull', 'class_ab_pushpull', 'opamp_power_booster',
+            ],
+            'group_three' => [
+                'three_star_balanced', 'three_delta_load', 'three_unbalanced', 'three_two_wattmeter',
+                'three_pf_correction', 'three_one_wattmeter', 'three_three_wattmeter',
+            ],
+        ];
+        $options = [
+            '' => ['' => get_string('preset_blank', 'assignsubmission_electrolab')],
+        ];
+        foreach ($groups as $groupkey => $keys) {
+            $grouplabel = get_string($groupkey, 'filter_electrolab');
+            $items = [];
+            foreach ($keys as $key) {
+                $items[$key] = get_string("preset_{$key}_title", 'filter_electrolab');
+            }
+            $options[$grouplabel] = $items;
+        }
+        return $options;
+    }
+
+    /**
      * Settings for this submission plugin in the assignment form.
      *
      * @param MoodleQuickForm $mform
@@ -87,15 +153,25 @@ class assign_submission_electrolab extends assign_submission_plugin {
      */
     public function get_settings(MoodleQuickForm $mform) {
         $mform->addElement(
-            'text',
+            'selectgroups',
             'assignsubmission_electrolab_preset',
             get_string('preset', 'assignsubmission_electrolab'),
-            ['size' => 30]
+            self::preset_options()
         );
-        $mform->setType('assignsubmission_electrolab_preset', PARAM_ALPHANUMEXT);
         $mform->addHelpButton('assignsubmission_electrolab_preset', 'preset', 'assignsubmission_electrolab');
         $mform->setDefault('assignsubmission_electrolab_preset', (string) $this->get_config('preset'));
         $mform->hideIf('assignsubmission_electrolab_preset', 'assignsubmission_electrolab_enabled', 'notchecked');
+
+        $mform->addElement(
+            'textarea',
+            'assignsubmission_electrolab_startercircuit',
+            get_string('startercircuit', 'assignsubmission_electrolab'),
+            ['rows' => 4, 'cols' => 60, 'class' => 'text-monospace']
+        );
+        $mform->setType('assignsubmission_electrolab_startercircuit', PARAM_RAW);
+        $mform->addHelpButton('assignsubmission_electrolab_startercircuit', 'startercircuit', 'assignsubmission_electrolab');
+        $mform->setDefault('assignsubmission_electrolab_startercircuit', (string) $this->get_config('startercircuit'));
+        $mform->hideIf('assignsubmission_electrolab_startercircuit', 'assignsubmission_electrolab_enabled', 'notchecked');
 
         $mform->addElement(
             'advcheckbox',
@@ -125,6 +201,13 @@ class assign_submission_electrolab extends assign_submission_plugin {
      */
     public function save_settings(stdClass $data) {
         $this->set_config('preset', trim((string) ($data->assignsubmission_electrolab_preset ?? '')));
+        $starter = trim((string) ($data->assignsubmission_electrolab_startercircuit ?? ''));
+        if ($starter !== '') {
+            [$clean] = $this->parse_payload($starter);
+            $this->set_config('startercircuit', $clean);
+        } else {
+            $this->set_config('startercircuit', '');
+        }
         $this->set_config('showanalyzer', empty($data->assignsubmission_electrolab_showanalyzer) ? 0 : 1);
         $this->set_config('showpresets', empty($data->assignsubmission_electrolab_showpresets) ? 0 : 1);
         return true;
@@ -163,6 +246,7 @@ class assign_submission_electrolab extends assign_submission_plugin {
             (string) $this->get_config('preset'),
             $show === false ? true : !empty($show),
             !empty($this->get_config('showpresets')),
+            (string) $this->get_config('startercircuit'),
         ];
         $PAGE->requires->js_call_amd('assignsubmission_electrolab/editor', 'initEditor', $args);
         return true;
@@ -178,6 +262,11 @@ class assign_submission_electrolab extends assign_submission_plugin {
     public function save(stdClass $submission, stdClass $data) {
         global $DB;
         $raw = (string) ($data->{self::FIELD} ?? '');
+        if (strlen(trim($raw)) > self::MAX_BYTES) {
+            $maxkb = (int) round(self::MAX_BYTES / 1024);
+            $this->set_error(get_string('error_toolarge', 'assignsubmission_electrolab', $maxkb));
+            return false;
+        }
         [$payload, $count] = $this->parse_payload($raw);
         $existing = $this->get_record((int) $submission->id);
         if ($existing) {

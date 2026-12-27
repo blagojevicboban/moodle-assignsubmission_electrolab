@@ -20,8 +20,6 @@
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-import {Workspace} from 'filter_electrolab/ui/workspace';
-import {load as loadStrings} from 'filter_electrolab/ui/langload';
 
 const EMPTY_CIRCUIT = {schema: 'electrolab-v1', nodes: [], wires: []};
 
@@ -51,15 +49,28 @@ const parseCircuit = (raw) => {
  * @param {string} presetId
  * @param {boolean} showAnalyzer
  * @param {boolean} showPresets
+ * @param {string} [starterCircuit='']
  */
-export const initEditor = async(hostId, fieldName, presetId = '', showAnalyzer = true, showPresets = false) => {
-    await loadStrings();
+export const initEditor = async(
+    hostId,
+    fieldName,
+    presetId = '',
+    showAnalyzer = true,
+    showPresets = false,
+    starterCircuit = ''
+) => {
     const host = document.getElementById(hostId);
     const input = document.querySelector(`input[name="${fieldName}"]`);
     if (!host || !input) {
         return;
     }
+    const [{Workspace}, {load: loadStrings}] = await Promise.all([
+        import('filter_electrolab/ui/workspace-lazy'),
+        import('filter_electrolab/ui/langload-lazy'),
+    ]);
+    await loadStrings();
     const saved = parseCircuit(input.value);
+    const starter = parseCircuit(starterCircuit);
     const opts = {
         editable: true,
         analyzer: Boolean(showAnalyzer),
@@ -70,6 +81,8 @@ export const initEditor = async(hostId, fieldName, presetId = '', showAnalyzer =
     };
     if (saved) {
         opts.circuit = saved;
+    } else if (starter) {
+        opts.circuit = starter;
     } else if (presetId) {
         opts.preset = presetId;
     } else {
@@ -89,12 +102,16 @@ export const initEditor = async(hostId, fieldName, presetId = '', showAnalyzer =
  * @param {string} payload
  */
 export const initViewer = async(hostId, payload) => {
-    await loadStrings();
     const host = document.getElementById(hostId);
     const circuit = parseCircuit(payload);
     if (!host || !circuit) {
         return;
     }
+    const [{Workspace}, {load: loadStrings}] = await Promise.all([
+        import('filter_electrolab/ui/workspace-lazy'),
+        import('filter_electrolab/ui/langload-lazy'),
+    ]);
+    await loadStrings();
     const ws = new Workspace(host, {
         circuit,
         editable: false,

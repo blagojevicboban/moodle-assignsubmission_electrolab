@@ -25,9 +25,12 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'assignsubmission_electrolab';
-$plugin->version   = 2026121500;
+$plugin->version   = 2026122701;
 $plugin->requires  = 2024100700; // Moodle 4.5.
 $plugin->supported = [405, 503];
-$plugin->maturity  = MATURITY_ALPHA;
-$plugin->release   = '0.1.0';
-$plugin->dependencies = ['filter_electrolab' => 2026120700];
+$plugin->maturity  = MATURITY_BETA;
+$plugin->release   = '0.2.0';
+$plugin->dependencies = ['filter_electrolab' => 2026122701];
+$plugin->source    = 'https://github.com/blagojevicboban/moodle-assignsubmission_electrolab';
+$plugin->tracker   = 'https://github.com/blagojevicboban/moodle-assignsubmission_electrolab/issues';
+$plugin->documentation = 'https://github.com/blagojevicboban/moodle-assignsubmission_electrolab/blob/main/README.md';
