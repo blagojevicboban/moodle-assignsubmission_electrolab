@@ -42,22 +42,21 @@ const parseCircuit = (raw) => {
 };
 
 /**
- * Mount the interactive ElectroLab workspace inside the submission form.
+ * Mount the interactive ElectroLab workspace inside the submission form. The custom starter circuit of the teacher is in
+ * the data-circuit attribute of the host element.
  *
  * @param {string} hostId
  * @param {string} fieldName
  * @param {string} presetId
  * @param {boolean} showAnalyzer
  * @param {boolean} showPresets
- * @param {string} [starterCircuit='']
  */
 export const initEditor = async(
     hostId,
     fieldName,
     presetId = '',
     showAnalyzer = true,
-    showPresets = false,
-    starterCircuit = ''
+    showPresets = false
 ) => {
     const host = document.getElementById(hostId);
     const input = document.querySelector(`input[name="${fieldName}"]`);
@@ -70,7 +69,7 @@ export const initEditor = async(
     ]);
     await loadStrings();
     const saved = parseCircuit(input.value);
-    const starter = parseCircuit(starterCircuit);
+    const starter = parseCircuit(host.dataset.circuit);
     const opts = {
         editable: true,
         analyzer: Boolean(showAnalyzer),
@@ -96,15 +95,14 @@ export const initEditor = async(
 };
 
 /**
- * Mount the runnable read-only ElectroLab viewer for grading and review.
+ * Mount the runnable read-only ElectroLab viewer for grading and review; the circuit is in the data-circuit attribute.
  *
  * @param {string} hostId
- * @param {string} payload
  */
-export const initViewer = async(hostId, payload) => {
+export const initViewer = async(hostId) => {
     const host = document.getElementById(hostId);
-    const circuit = parseCircuit(payload);
-    if (!host || !circuit) {
+    const circuit = parseCircuit(host?.dataset.circuit);
+    if (!circuit) {
         return;
     }
     const [{Workspace}, {load: loadStrings}] = await Promise.all([

@@ -28,6 +28,7 @@ $string['default'] = 'Uključeno podrazumevano';
 $string['default_help'] = 'Ako je uključeno, ovaj tip predaje biće podrazumevano aktivan za sve nove zadatke.';
 $string['enabled'] = 'ElectroLab električno kolo';
 $string['enabled_help'] = 'Ako je uključeno, učenici mogu da nacrtaju i simuliraju električno kolo direktno kao predaju zadatka.';
+$string['error_startercircuit'] = 'Unesite ispravno electrolab-v1 JSON kolo sa bar jednom komponentom (najviše {$a} KB).';
 $string['error_toolarge'] = 'Predato električno kolo premašuje maksimalnu dozvoljenu veličinu ({$a} KB).';
 $string['pluginname'] = 'ElectroLab električno kolo';
 $string['preset'] = 'Početni primer';

@@ -28,6 +28,7 @@ $string['default'] = 'Enabled by default';
 $string['default_help'] = 'If set, this submission method will be enabled by default for all new assignments.';
 $string['enabled'] = 'ElectroLab circuit';
 $string['enabled_help'] = 'If enabled, students can draw and simulate an electrical circuit directly as their assignment submission.';
+$string['error_startercircuit'] = 'Enter a valid electrolab-v1 JSON circuit with at least one component (up to {$a} KB).';
 $string['error_toolarge'] = 'The submitted circuit exceeds the maximum allowed size ({$a} KB).';
 $string['pluginname'] = 'ElectroLab circuit';
 $string['preset'] = 'Starter preset';

@@ -63,7 +63,7 @@ class assign_submission_electrolab extends assign_submission_plugin {
      * @param string $raw
      * @return array [string $cleanpayload, int $count]
      */
-    protected function parse_payload(string $raw): array {
+    protected static function parse_payload(string $raw): array {
         $trimmed = trim($raw);
         if ($trimmed === '' || strlen($trimmed) > self::MAX_BYTES) {
             return ['', 0];
@@ -77,6 +77,17 @@ class assign_submission_electrolab extends assign_submission_plugin {
         }
         $count = count($decoded['nodes']);
         return $count > 0 ? [$trimmed, $count] : ['', 0];
+    }
+
+    /**
+     * Form rule: is the custom starter circuit empty or a valid circuit?
+     *
+     * @param mixed $value
+     * @return bool
+     */
+    public static function valid_starter($value): bool {
+        $value = trim((string) $value);
+        return $value === '' || self::parse_payload($value)[1] > 0;
     }
 
     /**
@@ -169,6 +180,12 @@ class assign_submission_electrolab extends assign_submission_plugin {
             ['rows' => 4, 'cols' => 60, 'class' => 'text-monospace']
         );
         $mform->setType('assignsubmission_electrolab_startercircuit', PARAM_RAW);
+        $mform->addRule(
+            'assignsubmission_electrolab_startercircuit',
+            get_string('error_startercircuit', 'assignsubmission_electrolab', (int) round(self::MAX_BYTES / 1024)),
+            'callback',
+            [self::class, 'valid_starter']
+        );
         $mform->addHelpButton('assignsubmission_electrolab_startercircuit', 'startercircuit', 'assignsubmission_electrolab');
         $mform->setDefault('assignsubmission_electrolab_startercircuit', (string) $this->get_config('startercircuit'));
         $mform->hideIf('assignsubmission_electrolab_startercircuit', 'assignsubmission_electrolab_enabled', 'notchecked');
@@ -201,13 +218,9 @@ class assign_submission_electrolab extends assign_submission_plugin {
      */
     public function save_settings(stdClass $data) {
         $this->set_config('preset', trim((string) ($data->assignsubmission_electrolab_preset ?? '')));
-        $starter = trim((string) ($data->assignsubmission_electrolab_startercircuit ?? ''));
-        if ($starter !== '') {
-            [$clean] = $this->parse_payload($starter);
-            $this->set_config('startercircuit', $clean);
-        } else {
-            $this->set_config('startercircuit', '');
-        }
+        // The form rule has already rejected an invalid circuit with a message.
+        [$starter] = self::parse_payload((string) ($data->assignsubmission_electrolab_startercircuit ?? ''));
+        $this->set_config('startercircuit', $starter);
         $this->set_config('showanalyzer', empty($data->assignsubmission_electrolab_showanalyzer) ? 0 : 1);
         $this->set_config('showpresets', empty($data->assignsubmission_electrolab_showpresets) ? 0 : 1);
         return true;
@@ -237,7 +250,10 @@ class assign_submission_electrolab extends assign_submission_plugin {
             'static',
             'assignsubmission_electrolab_host',
             get_string('submissionlabel', 'assignsubmission_electrolab'),
-            html_writer::div('', 'assignsubmission_electrolab_container', ['id' => $hostid])
+            html_writer::div('', 'assignsubmission_electrolab_container', [
+                'id' => $hostid,
+                'data-circuit' => (string) $this->get_config('startercircuit'),
+            ])
         );
         $show = $this->get_config('showanalyzer');
         $args = [
@@ -246,7 +262,6 @@ class assign_submission_electrolab extends assign_submission_plugin {
             (string) $this->get_config('preset'),
             $show === false ? true : !empty($show),
             !empty($this->get_config('showpresets')),
-            (string) $this->get_config('startercircuit'),
         ];
         $PAGE->requires->js_call_amd('assignsubmission_electrolab/editor', 'initEditor', $args);
         return true;
@@ -267,7 +282,7 @@ class assign_submission_electrolab extends assign_submission_plugin {
             $this->set_error(get_string('error_toolarge', 'assignsubmission_electrolab', $maxkb));
             return false;
         }
-        [$payload, $count] = $this->parse_payload($raw);
+        [$payload, $count] = self::parse_payload($raw);
         $existing = $this->get_record((int) $submission->id);
         if ($existing) {
             $existing->payload = $payload;
@@ -312,12 +327,11 @@ class assign_submission_electrolab extends assign_submission_plugin {
             return '';
         }
         $hostid = 'assignsubmission_electrolab_view_' . (int) $submission->id;
-        $args = [
-            $hostid,
-            (string) $rec->payload,
-        ];
-        $PAGE->requires->js_call_amd('assignsubmission_electrolab/editor', 'initViewer', $args);
-        return html_writer::div('', 'assignsubmission_electrolab_container', ['id' => $hostid]);
+        $PAGE->requires->js_call_amd('assignsubmission_electrolab/editor', 'initViewer', [$hostid]);
+        return html_writer::div('', 'assignsubmission_electrolab_container', [
+            'id' => $hostid,
+            'data-circuit' => (string) $rec->payload,
+        ]);
     }
 
     /**

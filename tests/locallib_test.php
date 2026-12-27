@@ -128,9 +128,10 @@ final class locallib_test extends \advanced_testcase {
         ['assign' => $assign, 'plugin' => $plugin, 'student' => $student] = $this->create_assign_with_electrolab();
         $submission = $assign->get_user_submission($student->id, true);
 
+        $label = str_repeat('a', assign_submission_electrolab::MAX_BYTES + 100);
         $huge = json_encode([
             'schema' => 'electrolab-v1',
-            'nodes' => [['id' => 'n1', 'type' => 'NOTE', 'label' => str_repeat('a', assign_submission_electrolab::MAX_BYTES + 100)]],
+            'nodes' => [['id' => 'n1', 'type' => 'NOTE', 'label' => $label]],
             'wires' => [],
         ]);
         $result = $plugin->save($submission, (object) [assign_submission_electrolab::FIELD => $huge]);
@@ -139,6 +140,31 @@ final class locallib_test extends \advanced_testcase {
         $maxkb = (int) round(assign_submission_electrolab::MAX_BYTES / 1024);
         $expected = get_string('error_toolarge', 'assignsubmission_electrolab', $maxkb);
         $this->assertSame($expected, $plugin->get_error());
+    }
+
+    /**
+     * The custom starter circuit is validated, stored and handed to the page in an attribute, not in the script call.
+     */
+    public function test_starter_circuit(): void {
+        ['assign' => $assign, 'plugin' => $plugin, 'student' => $student] = $this->create_assign_with_electrolab();
+        $this->assertTrue(assign_submission_electrolab::valid_starter(''));
+        $this->assertTrue(assign_submission_electrolab::valid_starter($this->sample_circuit(1)));
+        $this->assertFalse(assign_submission_electrolab::valid_starter('not-json'));
+        $this->assertFalse(assign_submission_electrolab::valid_starter('{"schema":"electrolab-v1","nodes":[],"wires":[]}'));
+
+        // More than the 1024 characters Moodle accepts as arguments of js_call_amd without a debugging message.
+        $circuit = $this->sample_circuit(60);
+        $plugin->save_settings((object) ['assignsubmission_electrolab_startercircuit' => $circuit]);
+        $this->assertSame($circuit, $plugin->get_config('startercircuit'));
+
+        $submission = $assign->get_user_submission($student->id, true);
+        $mform = new \MoodleQuickForm('test', 'post', '');
+        $plugin->get_form_elements($submission, $mform, new \stdClass());
+        $this->assertStringContainsString(s($circuit), $mform->getElement('assignsubmission_electrolab_host')->toHtml());
+
+        $plugin->save($submission, (object) [assign_submission_electrolab::FIELD => $circuit]);
+        $this->assertStringContainsString(s($circuit), $plugin->view($submission));
+        $this->assertDebuggingNotCalled();
     }
 
     /**
